@@ -1,18 +1,36 @@
+"""The honest restart-required popup, in one line.
+
+Entry for make.fun's "Restart Required to Update: The Honest One-Line
+Popup" bounty. Writes the line to /output/entry.txt and prints it.
+"""
+
 from pathlib import Path
 
-LINE = "Restart required: I waited until you had 40 unsaved tabs, a half-written email, and exactly 4% battery — update now, or I'll ask again during your presentation."
+LINE = (
+    "Restart required: I waited until you had 40 unsaved tabs, a "
+    "half-written email, and exactly 4% battery — update now, or "
+    "I'll ask again during your presentation."
+)
+MAX_CHARS = 199
+
+
+def write_line(text: str) -> Path:
+    """Write text to /output/entry.txt, falling back to ./output."""
+    for target in (Path("/output/entry.txt"), Path("output/entry.txt")):
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text + "\n", encoding="utf-8")
+            return target
+        except OSError:
+            continue
+    raise OSError("could not write entry.txt anywhere")
+
 
 def main() -> None:
-    assert 1 <= len(LINE) <= 199, len(LINE)
-    target = Path("/output/entry.txt")
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(LINE + "\n", encoding="utf-8")
-    except OSError:
-        fallback = Path("output/entry.txt")
-        fallback.parent.mkdir(parents=True, exist_ok=True)
-        fallback.write_text(LINE + "\n", encoding="utf-8")
+    assert 1 <= len(LINE) <= MAX_CHARS, len(LINE)
+    write_line(LINE)
     print(LINE)
+
 
 if __name__ == "__main__":
     main()
